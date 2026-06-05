@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Client, Project, Task, KnowledgeEntry, DocumentEntry } from './types';
 
 interface StoreState {
@@ -14,28 +14,50 @@ interface StoreState {
   addProject: (project: Project) => void;
   addTask: (task: Task) => void;
   updateTask: (task: Task) => void;
+  updateProject: (project: Project) => void;
   addKnowledge: (entry: KnowledgeEntry) => void;
 }
 
 const StoreContext = createContext<StoreState | undefined>(undefined);
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
+  // Initialize with empty arrays as requested
   const [clients, setClients] = useState<Client[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
   const [knowledge, setKnowledge] = useState<KnowledgeEntry[]>([]);
   const [documents, setDocuments] = useState<DocumentEntry[]>([]);
 
+  // Load from local storage for persistence in this session-based prototype
+  useEffect(() => {
+    const saved = localStorage.getItem('sp_command_center_data');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      setClients(parsed.clients || []);
+      setProjects(parsed.projects || []);
+      setTasks(parsed.tasks || []);
+      setKnowledge(parsed.knowledge || []);
+      setDocuments(parsed.documents || []);
+    }
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem('sp_command_center_data', JSON.stringify({
+      clients, projects, tasks, knowledge, documents
+    }));
+  }, [clients, projects, tasks, knowledge, documents]);
+
   const addClient = (client: Client) => setClients(prev => [...prev, client]);
   const addProject = (project: Project) => setProjects(prev => [...prev, project]);
   const addTask = (task: Task) => setTasks(prev => [...prev, task]);
   const updateTask = (updatedTask: Task) => setTasks(prev => prev.map(t => t.id === updatedTask.id ? updatedTask : t));
+  const updateProject = (updatedProject: Project) => setProjects(prev => prev.map(p => p.id === updatedProject.id ? updatedProject : p));
   const addKnowledge = (entry: KnowledgeEntry) => setKnowledge(prev => [...prev, entry]);
 
   return (
     <StoreContext.Provider value={{
       clients, projects, tasks, knowledge, documents,
-      addClient, addProject, addTask, updateTask, addKnowledge
+      addClient, addProject, addTask, updateTask, updateProject, addKnowledge
     }}>
       {children}
     </StoreContext.Provider>

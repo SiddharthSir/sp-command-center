@@ -11,10 +11,11 @@ import {
   Clock, 
   Activity,
   Plus,
-  ArrowRight,
   ClipboardCheck,
   RotateCcw,
-  Zap
+  Zap,
+  TrendingUp,
+  Target
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
@@ -29,7 +30,7 @@ import Link from 'next/link';
 export default function DashboardPage() {
   const { clients, projects, tasks } = useStore();
 
-  const openTasks = tasks.filter(t => t.status !== 'Completed').length;
+  const openTasks = tasks.filter(t => !['Completed', 'Delivered'].includes(t.status)).length;
   const inProgressTasks = tasks.filter(t => ['Analysis', 'Assigned To Technical', 'Development'].includes(t.status)).length;
   const deliveredTasks = tasks.filter(t => t.status === 'Delivered').length;
   const reopenedTasks = tasks.filter(t => t.status === 'Reopened').length;
@@ -51,11 +52,15 @@ export default function DashboardPage() {
     <AppLayout>
       <div className="space-y-8 animate-in-fade">
         <header className="flex flex-col gap-1">
-          <h2 className="text-3xl font-headline font-bold tracking-tight text-white flex items-center gap-3">
-            Strategic Dashboard
-            <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-primary/20 text-primary uppercase tracking-tighter border border-primary/20">Active Session</span>
-          </h2>
-          <p className="text-muted-foreground">Neural overview of your SAP Business One consulting ecosystem.</p>
+          <div className="flex items-center gap-3 mb-1">
+            <div className="p-2 bg-primary/20 rounded-lg">
+              <Zap className="w-5 h-5 text-primary" />
+            </div>
+            <h2 className="text-3xl font-headline font-bold tracking-tight text-white flex items-center gap-3">
+              Consultant Command Center
+            </h2>
+          </div>
+          <p className="text-muted-foreground ml-12 italic">Precision monitoring for SAP Business One implementations.</p>
         </header>
 
         {/* KPI Grid */}
@@ -69,7 +74,7 @@ export default function DashboardPage() {
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <p className="text-sm font-medium text-muted-foreground">{kpi.label}</p>
+                  <p className="text-sm font-medium text-muted-foreground uppercase tracking-widest text-[10px]">{kpi.label}</p>
                   <p className="text-3xl font-headline font-bold text-white tracking-tight">{kpi.value}</p>
                 </div>
               </CardContent>
@@ -78,20 +83,23 @@ export default function DashboardPage() {
         </div>
 
         {isEmpty ? (
-          <div className="flex flex-col items-center justify-center p-20 glass-card rounded-2xl text-center space-y-6">
-            <div className="w-20 h-20 rounded-full bg-white/5 flex items-center justify-center text-primary shadow-[0_0_30px_rgba(46,98,255,0.1)]">
-              <Zap className="w-10 h-10" />
+          <div className="flex flex-col items-center justify-center p-20 glass-card rounded-2xl text-center space-y-8 border-dashed border-white/10">
+            <div className="relative">
+              <div className="w-24 h-24 rounded-full bg-primary/5 flex items-center justify-center text-primary/40">
+                <Target className="w-12 h-12 animate-pulse" />
+              </div>
+              <div className="absolute -inset-4 bg-primary/5 blur-2xl rounded-full -z-10" />
             </div>
-            <div className="max-w-md space-y-2">
-              <h3 className="text-2xl font-headline font-bold text-white">Initialize Your Workspace</h3>
+            <div className="max-w-md space-y-3">
+              <h3 className="text-2xl font-headline font-bold text-white">Workspace Initialized</h3>
               <p className="text-muted-foreground leading-relaxed">
-                Your command center is ready. Start by registering your first client to begin tracking projects and technical lifecycles.
+                Your tactical environment is ready. Start by registering your first client to begin tracking projects and technical lifecycles.
               </p>
             </div>
             <Link href="/clients">
-              <Button className="bg-primary hover:bg-primary/90 text-white font-bold h-12 px-8 rounded-xl flex items-center gap-2">
-                <Plus className="w-5 h-5" />
-                CREATE FIRST CLIENT
+              <Button className="bg-primary hover:bg-primary/90 text-white font-bold h-12 px-8 rounded-xl shadow-[0_0_20px_rgba(46,98,255,0.2)]">
+                <Plus className="w-5 h-5 mr-2" />
+                REGISTER NEW CLIENT
               </Button>
             </Link>
           </div>
@@ -99,22 +107,28 @@ export default function DashboardPage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <Card className="lg:col-span-2 glass-card border-none">
               <CardHeader>
-                <CardTitle className="text-lg font-headline font-semibold text-white">Operational Velocity</CardTitle>
+                <CardTitle className="text-sm font-headline font-bold uppercase tracking-widest text-white/70 flex items-center gap-2">
+                  <TrendingUp className="w-4 h-4 text-primary" />
+                  Operational Velocity
+                </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="h-[300px] flex items-center justify-center border border-dashed border-white/10 rounded-xl">
-                  <p className="text-xs text-muted-foreground uppercase tracking-widest font-bold">Analytics data will populate as tasks advance</p>
+                <div className="h-[300px] flex flex-col items-center justify-center border border-dashed border-white/5 rounded-xl bg-black/20">
+                  <Activity className="w-10 h-10 text-white/5 mb-4" />
+                  <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">Flow metrics will populate as tasks advance</p>
                 </div>
               </CardContent>
             </Card>
 
             <Card className="glass-card border-none">
               <CardHeader>
-                <CardTitle className="text-lg font-headline font-semibold text-white">Recent Signals</CardTitle>
+                <CardTitle className="text-sm font-headline font-bold uppercase tracking-widest text-white/70 flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-accent" />
+                  Recent Signals
+                </CardTitle>
               </CardHeader>
-              <CardContent className="flex flex-col items-center justify-center h-[300px] text-center p-6">
-                <Clock className="w-8 h-8 text-muted-foreground/30 mb-4" />
-                <p className="text-xs text-muted-foreground uppercase tracking-widest font-bold">No activity history detected</p>
+              <CardContent className="flex flex-col items-center justify-center h-[300px] text-center p-6 bg-black/10 rounded-xl m-4">
+                <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold opacity-30">No active signals</p>
               </CardContent>
             </Card>
           </div>
