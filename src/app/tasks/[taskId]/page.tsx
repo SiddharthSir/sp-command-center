@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from 'react';
@@ -18,7 +17,9 @@ import {
   ExternalLink,
   FileText,
   AlertCircle,
-  RotateCcw
+  RotateCcw,
+  Download,
+  Trash2
 } from 'lucide-react';
 import {
   Card,
@@ -32,13 +33,15 @@ import { cn } from '@/lib/utils';
 import { TaskStatus } from '@/lib/types';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { DocumentUploadDialog } from '@/components/documents/document-upload-dialog';
 
 export default function TaskDetailPage() {
   const { taskId } = useParams();
-  const { tasks, projects, updateTask } = useStore();
+  const { tasks, projects, documents, deleteDocument, updateTask } = useStore();
   
   const task = tasks.find(t => t.id === taskId);
   const project = projects.find(p => p.id === task?.projectId);
+  const taskDocs = documents.filter(d => d.taskId === taskId);
 
   if (!task) return (
     <AppLayout>
@@ -203,17 +206,43 @@ export default function TaskDetailPage() {
 
             {/* Document Hub */}
             <Card className="glass-card border-none">
-              <CardHeader className="pb-2">
+              <CardHeader className="flex items-center justify-between pb-2">
                 <CardTitle className="text-[10px] font-bold flex items-center gap-2 uppercase tracking-widest text-white/60">
                   <FileText className="w-4 h-4 text-accent" /> Digital Assets
                 </CardTitle>
+                <DocumentUploadDialog 
+                  clientId={project?.clientId} 
+                  projectId={task.projectId} 
+                  taskId={task.id} 
+                  trigger={<Button variant="link" className="text-[10px] text-accent h-auto p-0 font-bold uppercase tracking-widest">Add</Button>}
+                />
               </CardHeader>
               <CardContent className="space-y-3">
-                <div className="p-10 flex flex-col items-center justify-center text-center rounded-xl border border-dashed border-white/10 bg-black/20">
-                  <FileText className="w-8 h-8 text-white/10 mb-2" />
-                  <p className="text-[9px] text-muted-foreground font-bold uppercase tracking-widest">No assets committed</p>
-                  <Button variant="link" className="text-[10px] text-primary h-auto p-0 mt-2 font-bold uppercase tracking-tighter">UPLOAD ARCHITECTURE</Button>
-                </div>
+                {taskDocs.length === 0 ? (
+                   <div className="p-6 flex flex-col items-center justify-center text-center rounded-xl border border-dashed border-white/10 bg-black/20">
+                    <FileText className="w-8 h-8 text-white/10 mb-2" />
+                    <p className="text-[9px] text-muted-foreground font-bold uppercase tracking-widest">No assets committed</p>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {taskDocs.map(doc => (
+                      <div key={doc.id} className="p-3 rounded-xl bg-white/5 border border-white/5 flex items-center justify-between group">
+                        <div className="flex items-center gap-3 overflow-hidden">
+                          <FileText className="w-3.5 h-3.5 text-accent shrink-0" />
+                          <span className="text-xs text-white/80 truncate">{doc.name}</span>
+                        </div>
+                        <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-white" onClick={() => window.open(doc.url)}>
+                            <Download className="w-3.5 h-3.5" />
+                          </Button>
+                          <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-red-400" onClick={() => deleteDocument(doc.id)}>
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </CardContent>
             </Card>
             

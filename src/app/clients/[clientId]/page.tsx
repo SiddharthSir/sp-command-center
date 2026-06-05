@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from 'react';
@@ -12,7 +11,8 @@ import {
   Building2,
   ChevronLeft,
   Calendar,
-  ArrowRight
+  ArrowRight,
+  FileText
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -36,15 +36,17 @@ import {
 } from "@/components/ui/select";
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { DocumentUploadDialog } from '@/components/documents/document-upload-dialog';
 
 export default function ClientProjectsPage() {
   const { clientId } = useParams();
-  const { clients, projects, addProject } = useStore();
+  const { clients, projects, documents, addProject } = useStore();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
   const client = clients.find(c => c.id === clientId);
   const clientProjects = projects.filter(p => p.clientId === clientId);
+  const clientDocsCount = documents.filter(d => d.clientId === clientId).length;
 
   const [newProject, setNewProject] = useState({
     name: '',
@@ -97,76 +99,84 @@ export default function ClientProjectsPage() {
                 </div>
                 <div>
                   <h2 className="text-3xl font-headline font-bold tracking-tight text-white">{client.name}</h2>
-                  <p className="text-muted-foreground text-sm">{client.industry} • Project Ecosystem</p>
+                  <div className="flex items-center gap-3">
+                    <p className="text-muted-foreground text-sm">{client.industry} • Project Ecosystem</p>
+                    <Badge variant="secondary" className="bg-white/5 border-white/5 text-[9px] font-bold uppercase tracking-widest px-2 h-5">
+                      <FileText className="w-2.5 h-2.5 mr-1" /> {clientDocsCount} Assets
+                    </Badge>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-              <DialogTrigger asChild>
-                <Button className="bg-accent hover:bg-accent/90 text-white font-bold rounded-xl h-12 px-6 flex items-center gap-2">
-                  <Plus className="w-5 h-5" /> INITIALIZE PROJECT
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="glass-card border-white/10 text-white max-w-lg">
-                <DialogHeader>
-                  <DialogTitle className="text-2xl font-headline font-bold">Initialize New Project</DialogTitle>
-                </DialogHeader>
-                <div className="space-y-4 py-4">
-                  <div className="space-y-2">
-                    <Label className="text-xs uppercase tracking-widest text-muted-foreground">Project Name</Label>
-                    <Input 
-                      value={newProject.name}
-                      onChange={e => setNewProject({...newProject, name: e.target.value})}
-                      placeholder="e.g. HANA Migration 2025" 
-                      className="bg-white/5 border-white/10 focus-visible:ring-accent" 
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-xs uppercase tracking-widest text-muted-foreground">Description</Label>
-                    <Textarea 
-                      value={newProject.description}
-                      onChange={e => setNewProject({...newProject, description: e.target.value})}
-                      placeholder="High-level project goals and scope..." 
-                      className="bg-white/5 border-white/10 focus-visible:ring-accent min-h-[100px]" 
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
+            <div className="flex gap-3">
+              <DocumentUploadDialog clientId={clientId as string} />
+              <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button className="bg-accent hover:bg-accent/90 text-white font-bold rounded-xl h-12 px-6 flex items-center gap-2">
+                    <Plus className="w-5 h-5" /> INITIALIZE PROJECT
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="glass-card border-white/10 text-white max-w-lg">
+                  <DialogHeader>
+                    <DialogTitle className="text-2xl font-headline font-bold">Initialize New Project</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4 py-4">
                     <div className="space-y-2">
-                      <Label className="text-xs uppercase tracking-widest text-muted-foreground">Status</Label>
-                      <Select 
-                        value={newProject.status} 
-                        onValueChange={v => setNewProject({...newProject, status: v as any})}
-                      >
-                        <SelectTrigger className="bg-white/5 border-white/10 focus:ring-accent">
-                          <SelectValue placeholder="Status" />
-                        </SelectTrigger>
-                        <SelectContent className="bg-card border-white/10 text-white">
-                          <SelectItem value="Active">Active</SelectItem>
-                          <SelectItem value="On Hold">On Hold</SelectItem>
-                          <SelectItem value="At Risk">At Risk</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-2">
-                      <Label className="text-xs uppercase tracking-widest text-muted-foreground">Start Date</Label>
+                      <Label className="text-xs uppercase tracking-widest text-muted-foreground">Project Name</Label>
                       <Input 
-                        type="date"
-                        value={newProject.startDate}
-                        onChange={e => setNewProject({...newProject, startDate: e.target.value})}
+                        value={newProject.name}
+                        onChange={e => setNewProject({...newProject, name: e.target.value})}
+                        placeholder="e.g. HANA Migration 2025" 
                         className="bg-white/5 border-white/10 focus-visible:ring-accent" 
                       />
                     </div>
+                    <div className="space-y-2">
+                      <Label className="text-xs uppercase tracking-widest text-muted-foreground">Description</Label>
+                      <Textarea 
+                        value={newProject.description}
+                        onChange={e => setNewProject({...newProject, description: e.target.value})}
+                        placeholder="High-level project goals and scope..." 
+                        className="bg-white/5 border-white/10 focus-visible:ring-accent min-h-[100px]" 
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label className="text-xs uppercase tracking-widest text-muted-foreground">Status</Label>
+                        <Select 
+                          value={newProject.status} 
+                          onValueChange={v => setNewProject({...newProject, status: v as any})}
+                        >
+                          <SelectTrigger className="bg-white/5 border-white/10 focus:ring-accent">
+                            <SelectValue placeholder="Status" />
+                          </SelectTrigger>
+                          <SelectContent className="bg-card border-white/10 text-white">
+                            <SelectItem value="Active">Active</SelectItem>
+                            <SelectItem value="On Hold">On Hold</SelectItem>
+                            <SelectItem value="At Risk">At Risk</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs uppercase tracking-widest text-muted-foreground">Start Date</Label>
+                        <Input 
+                          type="date"
+                          value={newProject.startDate}
+                          onChange={e => setNewProject({...newProject, startDate: e.target.value})}
+                          className="bg-white/5 border-white/10 focus-visible:ring-accent" 
+                        />
+                      </div>
+                    </div>
+                    <Button 
+                      onClick={handleCreateProject}
+                      className="w-full bg-accent hover:bg-accent/90 font-bold h-12 rounded-xl mt-4"
+                    >
+                      DEPLOY PROJECT SCOPE
+                    </Button>
                   </div>
-                  <Button 
-                    onClick={handleCreateProject}
-                    className="w-full bg-accent hover:bg-accent/90 font-bold h-12 rounded-xl mt-4"
-                  >
-                    DEPLOY PROJECT SCOPE
-                  </Button>
-                </div>
-              </DialogContent>
-            </Dialog>
+                </DialogContent>
+              </Dialog>
+            </div>
           </div>
         </header>
 
@@ -220,9 +230,11 @@ export default function ClientProjectsPage() {
                   <div className="pt-4 border-t border-white/5 flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <div className="p-1.5 rounded-md bg-accent/10 text-accent">
-                        <Clock className="w-3 h-3" />
+                        <FileText className="w-3 h-3" />
                       </div>
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Tactical View</span>
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                        {documents.filter(d => d.projectId === project.id).length} Technical Assets
+                      </span>
                     </div>
                     <ArrowRight className="w-4 h-4 text-accent opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all" />
                   </div>

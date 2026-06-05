@@ -1,4 +1,3 @@
-
 "use client";
 
 import React from 'react';
@@ -15,7 +14,10 @@ import {
   RotateCcw,
   Zap,
   TrendingUp,
-  Target
+  Target,
+  FileText,
+  ArrowRight,
+  Download
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
@@ -28,7 +30,7 @@ import { Button } from "@/components/ui/button";
 import Link from 'next/link';
 
 export default function DashboardPage() {
-  const { clients, projects, tasks } = useStore();
+  const { clients, projects, tasks, documents } = useStore();
 
   const openTasks = tasks.filter(t => !['Completed', 'Delivered'].includes(t.status)).length;
   const inProgressTasks = tasks.filter(t => ['Analysis', 'Assigned To Technical', 'Development'].includes(t.status)).length;
@@ -121,14 +123,38 @@ export default function DashboardPage() {
             </Card>
 
             <Card className="glass-card border-none">
-              <CardHeader>
+              <CardHeader className="flex items-center justify-between">
                 <CardTitle className="text-sm font-headline font-bold uppercase tracking-widest text-white/70 flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-accent" />
-                  Recent Signals
+                  <FileText className="w-4 h-4 text-accent" />
+                  Recent Assets
                 </CardTitle>
+                <Link href="/documents">
+                  <Button variant="link" className="text-[10px] text-accent font-bold uppercase tracking-widest h-auto p-0">View All</Button>
+                </Link>
               </CardHeader>
-              <CardContent className="flex flex-col items-center justify-center h-[300px] text-center p-6 bg-black/10 rounded-xl m-4">
-                <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold opacity-30">No active signals</p>
+              <CardContent className="space-y-4">
+                {documents.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center h-[250px] text-center p-6 bg-black/10 rounded-xl">
+                    <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold opacity-30">No active signals</p>
+                  </div>
+                ) : (
+                  documents.slice(0, 5).map(doc => (
+                    <div key={doc.id} className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/5 group hover:bg-white/10 transition-colors">
+                      <div className="flex items-center gap-3">
+                        <div className="p-2 rounded-lg bg-accent/10 text-accent">
+                          <FileText className="w-4 h-4" />
+                        </div>
+                        <div className="flex flex-col">
+                          <span className="text-xs font-bold text-white truncate max-w-[150px]">{doc.name}</span>
+                          <span className="text-[10px] text-muted-foreground uppercase">{doc.uploadDate.split('T')[0]}</span>
+                        </div>
+                      </div>
+                      <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => window.open(doc.url)}>
+                        <Download className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  ))
+                )}
               </CardContent>
             </Card>
           </div>

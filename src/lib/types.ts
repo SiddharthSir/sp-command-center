@@ -56,10 +56,12 @@ export interface KnowledgeEntry {
 
 export interface DocumentEntry {
   id: string;
-  clientId: string;
-  projectId: string;
+  clientId?: string;
+  projectId?: string;
+  taskId?: string;
   name: string;
   type: 'pdf' | 'xlsx' | 'docx' | 'image';
+  size?: string;
   url: string;
   uploadDate: string;
 }

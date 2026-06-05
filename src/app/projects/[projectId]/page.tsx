@@ -1,4 +1,3 @@
-
 "use client";
 
 import React, { useState } from 'react';
@@ -17,7 +16,8 @@ import {
   CheckCircle2,
   ArrowRight,
   TrendingUp,
-  RotateCcw
+  RotateCcw,
+  FileText
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -42,16 +42,18 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { DocumentUploadDialog } from '@/components/documents/document-upload-dialog';
 
 export default function ProjectTasksPage() {
   const { projectId } = useParams();
-  const { projects, clients, tasks, addTask } = useStore();
+  const { projects, clients, tasks, documents, addTask } = useStore();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
   const project = projects.find(p => p.id === projectId);
   const client = clients.find(c => c.id === project?.clientId);
   const projectTasks = tasks.filter(t => t.projectId === projectId);
+  const projectDocsCount = documents.filter(d => d.projectId === projectId).length;
 
   const [newTask, setNewTask] = useState({
     title: '',
@@ -118,90 +120,98 @@ export default function ProjectTasksPage() {
                 </div>
                 <div>
                   <h2 className="text-3xl font-headline font-bold tracking-tight text-white">{project.name}</h2>
-                  <p className="text-muted-foreground text-sm">Strategic Project for {client?.name}</p>
+                  <div className="flex items-center gap-3">
+                    <p className="text-muted-foreground text-sm">Strategic Project for {client?.name}</p>
+                    <Badge variant="secondary" className="bg-white/5 border-white/5 text-[9px] font-bold uppercase tracking-widest px-2 h-5">
+                      <FileText className="w-2.5 h-2.5 mr-1" /> {projectDocsCount} Assets
+                    </Badge>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-              <DialogTrigger asChild>
-                <Button className="bg-primary hover:bg-primary/90 text-white font-bold rounded-xl h-12 px-6 flex items-center gap-2 shadow-lg">
-                  <Plus className="w-5 h-5" /> NEW TASK
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="glass-card border-white/10 text-white max-w-2xl">
-                <DialogHeader>
-                  <DialogTitle className="text-2xl font-headline font-bold">New SAP Technical Task</DialogTitle>
-                </DialogHeader>
-                <div className="space-y-4 py-4 grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-4">
-                    <div className="space-y-2">
-                      <Label className="text-xs uppercase tracking-widest text-muted-foreground">Task Title</Label>
-                      <Input 
-                        value={newTask.title}
-                        onChange={e => setNewTask({...newTask, title: e.target.value})}
-                        placeholder="e.g. OINV Spacing Fix" 
-                        className="bg-white/5 border-white/10 focus-visible:ring-primary" 
-                      />
+            <div className="flex gap-3">
+              <DocumentUploadDialog clientId={project.clientId} projectId={projectId as string} />
+              <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button className="bg-primary hover:bg-primary/90 text-white font-bold rounded-xl h-12 px-6 flex items-center gap-2 shadow-lg">
+                    <Plus className="w-5 h-5" /> NEW TASK
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="glass-card border-white/10 text-white max-w-2xl">
+                  <DialogHeader>
+                    <DialogTitle className="text-2xl font-headline font-bold">New SAP Technical Task</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4 py-4 grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="space-y-4">
+                      <div className="space-y-2">
+                        <Label className="text-xs uppercase tracking-widest text-muted-foreground">Task Title</Label>
+                        <Input 
+                          value={newTask.title}
+                          onChange={e => setNewTask({...newTask, title: e.target.value})}
+                          placeholder="e.g. OINV Spacing Fix" 
+                          className="bg-white/5 border-white/10 focus-visible:ring-primary" 
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs uppercase tracking-widest text-muted-foreground">Priority</Label>
+                        <Select 
+                          value={newTask.priority} 
+                          onValueChange={v => setNewTask({...newTask, priority: v as any})}
+                        >
+                          <SelectTrigger className="bg-white/5 border-white/10">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent className="bg-card border-white/10 text-white">
+                            <SelectItem value="Low">Low</SelectItem>
+                            <SelectItem value="Medium">Medium</SelectItem>
+                            <SelectItem value="High">High</SelectItem>
+                            <SelectItem value="Urgent">Urgent</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs uppercase tracking-widest text-muted-foreground">Due Date</Label>
+                        <Input 
+                          type="date"
+                          value={newTask.dueDate}
+                          onChange={e => setNewTask({...newTask, dueDate: e.target.value})}
+                          className="bg-white/5 border-white/10 focus-visible:ring-primary" 
+                        />
+                      </div>
                     </div>
-                    <div className="space-y-2">
-                      <Label className="text-xs uppercase tracking-widest text-muted-foreground">Priority</Label>
-                      <Select 
-                        value={newTask.priority} 
-                        onValueChange={v => setNewTask({...newTask, priority: v as any})}
+                    <div className="space-y-4">
+                      <div className="space-y-2">
+                        <Label className="text-xs uppercase tracking-widest text-muted-foreground">Functional Scope</Label>
+                        <Textarea 
+                          value={newTask.functionalNotes}
+                          onChange={e => setNewTask({...newTask, functionalNotes: e.target.value})}
+                          className="bg-white/5 border-white/10 min-h-[80px]" 
+                          placeholder="Functional requirements..."
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs uppercase tracking-widest text-muted-foreground">Technical Scope</Label>
+                        <Textarea 
+                          value={newTask.technicalNotes}
+                          onChange={e => setNewTask({...newTask, technicalNotes: e.target.value})}
+                          className="bg-white/5 border-white/10 min-h-[80px]" 
+                          placeholder="Technical architecture/HANA specifics..."
+                        />
+                      </div>
+                    </div>
+                    <div className="md:col-span-2">
+                      <Button 
+                        onClick={handleCreateTask}
+                        className="w-full bg-primary hover:bg-primary/90 font-bold h-12 rounded-xl"
                       >
-                        <SelectTrigger className="bg-white/5 border-white/10">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent className="bg-card border-white/10 text-white">
-                          <SelectItem value="Low">Low</SelectItem>
-                          <SelectItem value="Medium">Medium</SelectItem>
-                          <SelectItem value="High">High</SelectItem>
-                          <SelectItem value="Urgent">Urgent</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-2">
-                      <Label className="text-xs uppercase tracking-widest text-muted-foreground">Due Date</Label>
-                      <Input 
-                        type="date"
-                        value={newTask.dueDate}
-                        onChange={e => setNewTask({...newTask, dueDate: e.target.value})}
-                        className="bg-white/5 border-white/10 focus-visible:ring-primary" 
-                      />
+                        COMMIT TASK TO LIFECYCLE
+                      </Button>
                     </div>
                   </div>
-                  <div className="space-y-4">
-                    <div className="space-y-2">
-                      <Label className="text-xs uppercase tracking-widest text-muted-foreground">Functional Scope</Label>
-                      <Textarea 
-                        value={newTask.functionalNotes}
-                        onChange={e => setNewTask({...newTask, functionalNotes: e.target.value})}
-                        className="bg-white/5 border-white/10 min-h-[80px]" 
-                        placeholder="Functional requirements..."
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label className="text-xs uppercase tracking-widest text-muted-foreground">Technical Scope</Label>
-                      <Textarea 
-                        value={newTask.technicalNotes}
-                        onChange={e => setNewTask({...newTask, technicalNotes: e.target.value})}
-                        className="bg-white/5 border-white/10 min-h-[80px]" 
-                        placeholder="Technical architecture/HANA specifics..."
-                      />
-                    </div>
-                  </div>
-                  <div className="md:col-span-2">
-                    <Button 
-                      onClick={handleCreateTask}
-                      className="w-full bg-primary hover:bg-primary/90 font-bold h-12 rounded-xl"
-                    >
-                      COMMIT TASK TO LIFECYCLE
-                    </Button>
-                  </div>
-                </div>
-              </DialogContent>
-            </Dialog>
+                </DialogContent>
+              </Dialog>
+            </div>
           </div>
         </header>
 
@@ -293,7 +303,7 @@ export default function ProjectTasksPage() {
                   
                   <div className="pt-4 border-t border-white/5 flex items-center justify-between">
                     <div className="flex items-center gap-1 text-[10px] font-bold text-muted-foreground uppercase tracking-tighter">
-                      <ClipboardCheck className="w-3 h-3" /> Lifecycle Active
+                      <FileText className="w-3 h-3" /> {documents.filter(d => d.taskId === task.id).length} Assets
                     </div>
                     <ArrowRight className="w-4 h-4 text-primary opacity-0 group-hover:opacity-100 -translate-x-2 group-hover:translate-x-0 transition-all" />
                   </div>
