@@ -17,7 +17,9 @@ import {
   Target,
   FileText,
   ArrowRight,
-  Download
+  Download,
+  Quote,
+  LayoutGrid
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
@@ -32,124 +34,160 @@ import Link from 'next/link';
 export default function DashboardPage() {
   const { clients, projects, tasks, documents } = useStore();
 
+  const activeProjects = projects.filter(p => p.status === 'Active').length;
   const openTasks = tasks.filter(t => !['Completed', 'Delivered'].includes(t.status)).length;
   const inProgressTasks = tasks.filter(t => ['Analysis', 'Assigned To Technical', 'Development'].includes(t.status)).length;
+  const pendingReviews = tasks.filter(t => t.status === 'Client Review').length;
   const deliveredTasks = tasks.filter(t => t.status === 'Delivered').length;
   const reopenedTasks = tasks.filter(t => t.status === 'Reopened').length;
   const completedTasks = tasks.filter(t => t.status === 'Completed').length;
 
-  const kpis = [
-    { label: 'Total Clients', value: clients.length, icon: Users, color: 'text-blue-400', bg: 'bg-blue-400/10' },
-    { label: 'Total Projects', value: projects.length, icon: Briefcase, color: 'text-purple-400', bg: 'bg-purple-400/10' },
-    { label: 'Open Tasks', value: openTasks, icon: Clock, color: 'text-amber-400', bg: 'bg-amber-400/10' },
+  const headerKpis = [
+    { label: 'Active Clients', value: clients.length, icon: Users, color: 'text-blue-400' },
+    { label: 'Active Projects', value: activeProjects, icon: Briefcase, color: 'text-primary' },
+    { label: 'Open Tasks', value: openTasks, icon: Clock, color: 'text-amber-400' },
+    { label: 'Pending Reviews', value: pendingReviews, icon: ClipboardCheck, color: 'text-purple-400' },
+  ];
+
+  const secondaryKpis = [
     { label: 'In Progress', value: inProgressTasks, icon: Activity, color: 'text-primary', bg: 'bg-primary/10' },
-    { label: 'Delivered', value: deliveredTasks, icon: ClipboardCheck, color: 'text-emerald-400', bg: 'bg-emerald-400/10' },
     { label: 'Reopened', value: reopenedTasks, icon: RotateCcw, color: 'text-red-400', bg: 'bg-red-400/10' },
+    { label: 'Delivered', value: deliveredTasks, icon: Target, color: 'text-emerald-400', bg: 'bg-emerald-400/10' },
     { label: 'Completed', value: completedTasks, icon: CheckCircle2, color: 'text-emerald-500', bg: 'bg-emerald-500/10' },
   ];
 
-  const isEmpty = clients.length === 0;
-
   return (
     <AppLayout>
-      <div className="space-y-8 animate-in-fade">
-        <header className="flex flex-col gap-1">
-          <div className="flex items-center gap-3 mb-1">
-            <div className="p-2 bg-primary/20 rounded-lg">
-              <Zap className="w-5 h-5 text-primary" />
+      <div className="space-y-10 animate-in-fade">
+        {/* Personalized Welcome Section */}
+        <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="space-y-3">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 bg-primary/10 rounded-xl border border-primary/20">
+                <LayoutGrid className="w-5 h-5 text-primary" />
+              </div>
+              <h2 className="text-4xl font-headline font-bold tracking-tight text-white">
+                Welcome back, <span className="text-primary">Siddharth</span>
+              </h2>
             </div>
-            <h2 className="text-3xl font-headline font-bold tracking-tight text-white flex items-center gap-3">
-              Consultant Command Center
-            </h2>
+            <div className="flex items-center gap-3 pl-1">
+              <Quote className="w-4 h-4 text-primary/40 rotate-180" />
+              <p className="text-muted-foreground italic text-sm font-medium">
+                "Turning business requirements into enterprise solutions."
+              </p>
+            </div>
           </div>
-          <p className="text-muted-foreground ml-12 italic">Precision monitoring for SAP Business One implementations.</p>
+          <div className="flex gap-4">
+            <Link href="/clients">
+              <Button className="bg-primary hover:bg-primary/90 text-white font-bold h-12 px-8 rounded-2xl shadow-[0_0_20px_rgba(59,130,246,0.2)]">
+                <Plus className="w-5 h-5 mr-2" /> REGISTER CLIENT
+              </Button>
+            </Link>
+          </div>
         </header>
 
-        {/* KPI Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {kpis.map((kpi) => (
-            <Card key={kpi.label} className="glass-card border-none hover:bg-card/80 transition-all duration-300">
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <div className={cn("p-2.5 rounded-lg", kpi.bg)}>
-                    <kpi.icon className={cn("w-5 h-5", kpi.color)} />
-                  </div>
+        {/* Primary Command Hub Header */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+          {headerKpis.map((kpi) => (
+            <div key={kpi.label} className="glass-card p-6 rounded-3xl flex flex-col gap-4 hover:bg-white/[0.05] transition-colors group">
+              <div className="flex items-center justify-between">
+                <div className={cn("p-2 rounded-lg bg-white/5", kpi.color)}>
+                  <kpi.icon className="w-5 h-5" />
                 </div>
-                <div className="space-y-1">
-                  <p className="text-sm font-medium text-muted-foreground uppercase tracking-widest text-[10px]">{kpi.label}</p>
-                  <p className="text-3xl font-headline font-bold text-white tracking-tight">{kpi.value}</p>
+                <TrendingUp className="w-4 h-4 text-white/10 group-hover:text-primary transition-colors" />
+              </div>
+              <div className="space-y-1">
+                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{kpi.label}</p>
+                <p className="text-4xl font-headline font-bold text-white tracking-tighter">{kpi.value}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Secondary KPI Cluster */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          {secondaryKpis.map((kpi) => (
+            <Card key={kpi.label} className="glass-card border-none hover:bg-white/[0.03] transition-all">
+              <CardContent className="p-5 flex items-center gap-4">
+                <div className={cn("p-2 rounded-xl", kpi.bg)}>
+                  <kpi.icon className={cn("w-4 h-4", kpi.color)} />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-tighter">{kpi.label}</span>
+                  <span className="text-xl font-headline font-bold text-white">{kpi.value}</span>
                 </div>
               </CardContent>
             </Card>
           ))}
         </div>
 
-        {isEmpty ? (
-          <div className="flex flex-col items-center justify-center p-20 glass-card rounded-2xl text-center space-y-8 border-dashed border-white/10">
+        {clients.length === 0 ? (
+          <div className="flex flex-col items-center justify-center p-24 glass-card rounded-[2.5rem] text-center space-y-8 border-dashed border-white/5 relative overflow-hidden group">
+            <div className="absolute inset-0 bg-primary/[0.02] -z-10 group-hover:bg-primary/[0.04] transition-colors" />
             <div className="relative">
-              <div className="w-24 h-24 rounded-full bg-primary/5 flex items-center justify-center text-primary/40">
-                <Target className="w-12 h-12 animate-pulse" />
+              <div className="w-28 h-28 rounded-[2rem] bg-primary/5 flex items-center justify-center text-primary/30 border border-primary/10">
+                <Target className="w-14 h-14 animate-pulse" />
               </div>
-              <div className="absolute -inset-4 bg-primary/5 blur-2xl rounded-full -z-10" />
+              <div className="absolute -inset-6 bg-primary/10 blur-3xl rounded-full -z-10 opacity-50" />
             </div>
-            <div className="max-w-md space-y-3">
-              <h3 className="text-2xl font-headline font-bold text-white">Workspace Initialized</h3>
-              <p className="text-muted-foreground leading-relaxed">
-                Your tactical environment is ready. Start by registering your first client to begin tracking projects and technical lifecycles.
+            <div className="max-w-md space-y-4">
+              <h3 className="text-3xl font-headline font-bold text-white">System Ready for Deployment</h3>
+              <p className="text-muted-foreground leading-relaxed text-sm">
+                Your tactical environment is optimized. Register your first SAP Business One client to initialize the project ecosystem and lifecycle tracking.
               </p>
             </div>
             <Link href="/clients">
-              <Button className="bg-primary hover:bg-primary/90 text-white font-bold h-12 px-8 rounded-xl shadow-[0_0_20px_rgba(46,98,255,0.2)]">
-                <Plus className="w-5 h-5 mr-2" />
-                REGISTER NEW CLIENT
+              <Button size="lg" className="bg-primary hover:bg-primary/90 text-white font-bold h-14 px-10 rounded-2xl shadow-xl hover:scale-105 transition-all">
+                START INITIAL REGISTRATION
               </Button>
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <Card className="lg:col-span-2 glass-card border-none">
-              <CardHeader>
-                <CardTitle className="text-sm font-headline font-bold uppercase tracking-widest text-white/70 flex items-center gap-2">
-                  <TrendingUp className="w-4 h-4 text-primary" />
-                  Operational Velocity
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <Card className="lg:col-span-2 glass-card border-none rounded-[2rem]">
+              <CardHeader className="p-8">
+                <CardTitle className="text-xs font-headline font-bold uppercase tracking-[0.2em] text-primary flex items-center gap-3">
+                  <Activity className="w-4 h-4" />
+                  Live Operational Velocity
                 </CardTitle>
               </CardHeader>
-              <CardContent>
-                <div className="h-[300px] flex flex-col items-center justify-center border border-dashed border-white/5 rounded-xl bg-black/20">
-                  <Activity className="w-10 h-10 text-white/5 mb-4" />
-                  <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold">Flow metrics will populate as tasks advance</p>
+              <CardContent className="p-8 pt-0">
+                <div className="h-[350px] flex flex-col items-center justify-center border border-dashed border-white/5 rounded-3xl bg-black/40 relative overflow-hidden group">
+                   <div className="absolute inset-0 bg-primary/[0.01] group-hover:bg-primary/[0.03] transition-colors" />
+                  <Activity className="w-12 h-12 text-white/5 mb-6 animate-pulse" />
+                  <p className="text-[11px] text-muted-foreground uppercase tracking-widest font-bold">Metrics awaiting task lifecycle advancement</p>
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="glass-card border-none">
-              <CardHeader className="flex items-center justify-between">
-                <CardTitle className="text-sm font-headline font-bold uppercase tracking-widest text-white/70 flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-accent" />
-                  Recent Assets
+            <Card className="glass-card border-none rounded-[2rem]">
+              <CardHeader className="p-8 flex items-center justify-between">
+                <CardTitle className="text-xs font-headline font-bold uppercase tracking-[0.2em] text-accent flex items-center gap-3">
+                  <FileText className="w-4 h-4" />
+                  Latest Assets
                 </CardTitle>
                 <Link href="/documents">
-                  <Button variant="link" className="text-[10px] text-accent font-bold uppercase tracking-widest h-auto p-0">View All</Button>
+                  <Button variant="link" className="text-[10px] text-accent font-bold uppercase tracking-widest h-auto p-0 hover:no-underline hover:text-white transition-colors">Vault</Button>
                 </Link>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="p-8 pt-0 space-y-4">
                 {documents.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center h-[250px] text-center p-6 bg-black/10 rounded-xl">
+                  <div className="flex flex-col items-center justify-center h-[300px] text-center p-8 bg-black/20 rounded-3xl border border-white/5">
                     <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-bold opacity-30">No active signals</p>
                   </div>
                 ) : (
-                  documents.slice(0, 5).map(doc => (
-                    <div key={doc.id} className="flex items-center justify-between p-3 rounded-xl bg-white/5 border border-white/5 group hover:bg-white/10 transition-colors">
-                      <div className="flex items-center gap-3">
-                        <div className="p-2 rounded-lg bg-accent/10 text-accent">
+                  documents.slice(0, 6).map(doc => (
+                    <div key={doc.id} className="flex items-center justify-between p-4 rounded-2xl bg-white/5 border border-white/5 group hover:bg-primary/10 hover:border-primary/30 transition-all cursor-pointer">
+                      <div className="flex items-center gap-4">
+                        <div className="p-2.5 rounded-xl bg-accent/10 text-accent group-hover:bg-accent group-hover:text-white transition-all">
                           <FileText className="w-4 h-4" />
                         </div>
                         <div className="flex flex-col">
-                          <span className="text-xs font-bold text-white truncate max-w-[150px]">{doc.name}</span>
-                          <span className="text-[10px] text-muted-foreground uppercase">{doc.uploadDate.split('T')[0]}</span>
+                          <span className="text-sm font-bold text-white truncate max-w-[140px] group-hover:text-primary transition-colors">{doc.name}</span>
+                          <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-tighter">{doc.uploadDate.split('T')[0]}</span>
                         </div>
                       </div>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => window.open(doc.url)}>
+                      <Button variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => window.open(doc.url)}>
                         <Download className="w-4 h-4" />
                       </Button>
                     </div>

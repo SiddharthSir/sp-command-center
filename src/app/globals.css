@@ -4,35 +4,35 @@
 
 @layer base {
   :root {
-    --background: 220 15% 7%;
+    --background: 220 15% 5%;
     --foreground: 210 20% 98%;
-    --card: 220 15% 10%;
+    --card: 220 15% 8%;
     --card-foreground: 210 20% 98%;
-    --popover: 220 15% 7%;
+    --popover: 220 15% 5%;
     --popover-foreground: 210 20% 98%;
-    --primary: 225 100% 59%;
+    --primary: 217 91% 60%;
     --primary-foreground: 210 20% 98%;
-    --secondary: 220 15% 15%;
+    --secondary: 220 15% 12%;
     --secondary-foreground: 210 20% 98%;
-    --muted: 220 15% 18%;
+    --muted: 220 15% 15%;
     --muted-foreground: 215 15% 65%;
-    --accent: 248 100% 70%;
+    --accent: 270 91% 65%;
     --accent-foreground: 210 20% 98%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 20% 98%;
-    --border: 220 15% 16%;
-    --input: 220 15% 16%;
-    --ring: 225 100% 59%;
-    --radius: 0.75rem;
+    --border: 220 15% 14%;
+    --input: 220 15% 14%;
+    --ring: 217 91% 60%;
+    --radius: 1rem;
 
-    --sidebar-background: 220 15% 4%;
+    --sidebar-background: 220 15% 3%;
     --sidebar-foreground: 215 15% 65%;
-    --sidebar-primary: 225 100% 59%;
+    --sidebar-primary: 217 91% 60%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 15% 12%;
+    --sidebar-accent: 220 15% 10%;
     --sidebar-accent-foreground: 210 20% 98%;
-    --sidebar-border: 220 15% 12%;
-    --sidebar-ring: 225 100% 59%;
+    --sidebar-border: 220 15% 10%;
+    --sidebar-ring: 217 91% 60%;
   }
 }
 
@@ -49,16 +49,16 @@
 }
 
 .glass-card {
-  @apply bg-card/60 backdrop-blur-xl border border-white/5 shadow-2xl;
+  @apply bg-card/40 backdrop-blur-xl border border-white/5 shadow-[0_8px_32px_0_rgba(0,0,0,0.3)];
 }
 
 .sidebar-glass {
-  @apply bg-sidebar/80 backdrop-blur-2xl border-r border-white/5;
+  @apply bg-sidebar/95 backdrop-blur-2xl border-r border-white/5;
 }
 
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 ::-webkit-scrollbar-track {
@@ -66,14 +66,19 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  @apply bg-muted-foreground/20 rounded-full hover:bg-muted-foreground/40 transition-colors;
+  @apply bg-primary/20 rounded-full hover:bg-primary/40 transition-colors;
 }
 
 .animate-in-fade {
-  animation: fadeIn 0.5s ease-out forwards;
+  animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+.bg-gradient-mesh {
+  background: radial-gradient(at 0% 0%, hsla(217, 91%, 60%, 0.05) 0, transparent 50%),
+              radial-gradient(at 100% 100%, hsla(270, 91%, 65%, 0.05) 0, transparent 50%);
 }

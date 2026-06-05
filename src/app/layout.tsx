@@ -3,8 +3,8 @@ import './globals.css';
 import { StoreProvider } from '@/lib/store-context';
 
 export const metadata: Metadata = {
-  title: 'SP Command Center',
-  description: 'Siddharth Pandey - SAP Business One Consultant Command Center',
+  title: 'SP Consultant Command Center',
+  description: 'Siddharth Pandey - SAP Business One Functional Consultant Command Center',
 };
 
 export default function RootLayout({
