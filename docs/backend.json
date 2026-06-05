@@ -1,0 +1,73 @@
+
+{
+  "entities": {
+    "Client": {
+      "title": "Client",
+      "description": "Information about an SAP Business One client.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "industry": { "type": "string" },
+        "contactPerson": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "contactPerson", "email"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "A specific project associated with a client.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "clientId": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["Active", "On Hold", "Completed", "At Risk"] },
+        "startDate": { "type": "string", "format": "date" },
+        "endDate": { "type": "string", "format": "date" }
+      },
+      "required": ["clientId", "name", "status"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "A technical or functional task within a project lifecycle.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "projectId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "status": { "type": "string", "enum": ["Received", "Analysis", "Assigned To Technical", "Development", "Delivered", "Client Review", "Reopened", "Completed"] },
+        "priority": { "type": "string", "enum": ["Low", "Medium", "High", "Urgent"] },
+        "dueDate": { "type": "string", "format": "date" },
+        "functionalNotes": { "type": "string" },
+        "technicalNotes": { "type": "string" },
+        "rootCause": { "type": "string" },
+        "solution": { "type": "string" },
+        "testingResults": { "type": "string" },
+        "technicalResources": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "title", "status", "priority"]
+    }
+  },
+  "auth": {
+    "providers": ["google.com"]
+  },
+  "firestore": {
+    "/clients/{clientId}": {
+      "schema": "Client",
+      "description": "Collection of consultant clients"
+    },
+    "/projects/{projectId}": {
+      "schema": "Project",
+      "description": "Collection of client projects"
+    },
+    "/tasks/{taskId}": {
+      "schema": "Task",
+      "description": "Collection of project tasks"
+    }
+  }
+}
