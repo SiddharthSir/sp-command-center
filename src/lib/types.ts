@@ -42,6 +42,7 @@ export interface Task {
   testingResults: string;
   technicalResources: string[];
   createdAt: string;
+  completedAt?: string;
 }
 
 export type SAPModule = 'Finance' | 'Sales' | 'Purchasing' | 'Inventory' | 'Production' | 'Service' | 'Administration';

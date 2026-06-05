@@ -10,12 +10,9 @@ import {
   FileText, 
   MessageSquare, 
   Settings as SettingsIcon,
-  ChevronRight,
   ShieldCheck,
-  Zap,
-  User,
-  Activity,
-  Award
+  Award,
+  BarChart3
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -31,11 +28,12 @@ const navItems = [
   { name: 'Knowledge Vault', icon: Database, href: '/knowledge' },
   { name: 'Document Vault', icon: FileText, href: '/documents' },
   { name: 'Strategic AI', icon: MessageSquare, href: '/ai' },
+  { name: 'Intelligence & Reports', icon: BarChart3, href: '/reports' },
 ];
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { clients, projects, tasks } = useStore();
+  const { clients, tasks } = useStore();
 
   return (
     <div className="flex h-screen overflow-hidden bg-mesh-gradient">

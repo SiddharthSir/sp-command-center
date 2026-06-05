@@ -49,7 +49,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const addClient = (client: Client) => setClients(prev => [...prev, client]);
   const addProject = (project: Project) => setProjects(prev => [...prev, project]);
   const addTask = (task: Task) => setTasks(prev => [...prev, task]);
-  const updateTask = (updatedTask: Task) => setTasks(prev => prev.map(t => t.id === updatedTask.id ? updatedTask : t));
+  
+  const updateTask = (updatedTask: Task) => {
+    // Automatically set completion timestamp for analytics
+    const taskWithTimestamp = { ...updatedTask };
+    if (updatedTask.status === 'Completed' && !updatedTask.completedAt) {
+      taskWithTimestamp.completedAt = new Date().toISOString();
+    } else if (updatedTask.status !== 'Completed') {
+      delete taskWithTimestamp.completedAt;
+    }
+    
+    setTasks(prev => prev.map(t => t.id === updatedTask.id ? taskWithTimestamp : t));
+  };
+
   const updateProject = (updatedProject: Project) => setProjects(prev => prev.map(p => p.id === updatedProject.id ? updatedProject : p));
   const addKnowledge = (entry: KnowledgeArticle) => setKnowledge(prev => [entry, ...prev]);
   const addDocument = (doc: DocumentEntry) => setDocuments(prev => [doc, ...prev]);
