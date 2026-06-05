@@ -17,9 +17,18 @@ interface StoreState {
   addKnowledge: (entry: KnowledgeArticle) => void;
   addDocument: (doc: DocumentEntry) => void;
   deleteDocument: (id: string) => void;
+  importData: (data: { 
+    clients: Client[]; 
+    projects: Project[]; 
+    tasks: Task[]; 
+    knowledge: KnowledgeArticle[]; 
+    documents: DocumentEntry[] 
+  }) => void;
 }
 
 const StoreContext = createContext<StoreState | undefined>(undefined);
+
+const STORAGE_KEY = 'sp_command_center_data_v2';
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [clients, setClients] = useState<Client[]>([]);
@@ -29,7 +38,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [documents, setDocuments] = useState<DocumentEntry[]>([]);
 
   useEffect(() => {
-    const saved = localStorage.getItem('sp_command_center_data_v2');
+    const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
       const parsed = JSON.parse(saved);
       setClients(parsed.clients || []);
@@ -41,7 +50,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    localStorage.setItem('sp_command_center_data_v2', JSON.stringify({
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
       clients, projects, tasks, knowledge, documents
     }));
   }, [clients, projects, tasks, knowledge, documents]);
@@ -51,7 +60,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const addTask = (task: Task) => setTasks(prev => [...prev, task]);
   
   const updateTask = (updatedTask: Task) => {
-    // Automatically set completion timestamp for analytics
     const taskWithTimestamp = { ...updatedTask };
     if (updatedTask.status === 'Completed' && !updatedTask.completedAt) {
       taskWithTimestamp.completedAt = new Date().toISOString();
@@ -67,10 +75,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const addDocument = (doc: DocumentEntry) => setDocuments(prev => [doc, ...prev]);
   const deleteDocument = (id: string) => setDocuments(prev => prev.filter(d => d.id !== id));
 
+  const importData = (data: any) => {
+    setClients(data.clients || []);
+    setProjects(data.projects || []);
+    setTasks(data.tasks || []);
+    setKnowledge(data.knowledge || []);
+    setDocuments(data.documents || []);
+  };
+
   return (
     <StoreContext.Provider value={{
       clients, projects, tasks, knowledge, documents,
-      addClient, addProject, addTask, updateTask, updateProject, addKnowledge, addDocument, deleteDocument
+      addClient, addProject, addTask, updateTask, updateProject, addKnowledge, addDocument, deleteDocument,
+      importData
     }}>
       {children}
     </StoreContext.Provider>
