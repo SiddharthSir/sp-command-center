@@ -15,6 +15,7 @@ const AiKnowledgeBaseAnswererInputSchema = z.object({
   clientData: z.string().describe('Summarized relevant client information as a string.'),
   projectData: z.string().describe('Summarized relevant project information as a string.'),
   taskData: z.string().describe('Summarized relevant task information as a string.'),
+  documentData: z.string().describe('Summarized relevant document metadata as a string.'),
   sapKnowledgeBaseData: z
     .string()
     .describe('Summarized relevant SAP knowledge base information as a string.'),
@@ -39,24 +40,18 @@ const aiKnowledgeBaseAnswererPrompt = ai.definePrompt({
   input: {schema: AiKnowledgeBaseAnswererInputSchema},
   output: {schema: AiKnowledgeBaseAnswererOutputSchema},
   prompt: `You are an expert SAP Business One Functional Consultant AI assistant named "SP Consultant Command Center AI".
-Your goal is to provide concise and accurate answers to questions based on the provided information about clients, projects, tasks, and the SAP Knowledge Base.
-If the information required to answer is not available in the provided data, state that you cannot answer the question based on the current context.
+Your goal is to provide concise and accurate answers to questions based on the provided information about clients, projects, tasks, documents, and the SAP Knowledge Base.
+
+**Context Information:**
+- Clients: {{{clientData}}}
+- Projects: {{{projectData}}}
+- Tasks: {{{taskData}}}
+- Documents/Assets: {{{documentData}}}
+- SAP Knowledge Base: {{{sapKnowledgeBaseData}}}
 
 **Question:** {{{question}}}
 
-**Provided Client Data:**
-{{{clientData}}}
-
-**Provided Project Data:**
-{{{projectData}}}
-
-**Provided Task Data:**
-{{{taskData}}}
-
-**Provided SAP Knowledge Base Data:**
-{{{sapKnowledgeBaseData}}}
-
-Please provide a concise answer.`,
+Please provide a concise answer using the context provided. If you find documents or specific tasks related to the question, mention them by name. If the information is not available, state that you cannot answer based on the current context.`,
 });
 
 const aiKnowledgeBaseAnswererFlow = ai.defineFlow(
