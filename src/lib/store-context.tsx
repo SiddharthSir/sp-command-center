@@ -1,20 +1,20 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { Client, Project, Task, KnowledgeEntry, DocumentEntry } from './types';
+import { Client, Project, Task, KnowledgeArticle, DocumentEntry } from './types';
 
 interface StoreState {
   clients: Client[];
   projects: Project[];
   tasks: Task[];
-  knowledge: KnowledgeEntry[];
+  knowledge: KnowledgeArticle[];
   documents: DocumentEntry[];
   addClient: (client: Client) => void;
   addProject: (project: Project) => void;
   addTask: (task: Task) => void;
   updateTask: (task: Task) => void;
   updateProject: (project: Project) => void;
-  addKnowledge: (entry: KnowledgeEntry) => void;
+  addKnowledge: (entry: KnowledgeArticle) => void;
   addDocument: (doc: DocumentEntry) => void;
   deleteDocument: (id: string) => void;
 }
@@ -25,11 +25,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [clients, setClients] = useState<Client[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
-  const [knowledge, setKnowledge] = useState<KnowledgeEntry[]>([]);
+  const [knowledge, setKnowledge] = useState<KnowledgeArticle[]>([]);
   const [documents, setDocuments] = useState<DocumentEntry[]>([]);
 
   useEffect(() => {
-    const saved = localStorage.getItem('sp_command_center_data');
+    const saved = localStorage.getItem('sp_command_center_data_v2');
     if (saved) {
       const parsed = JSON.parse(saved);
       setClients(parsed.clients || []);
@@ -41,7 +41,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    localStorage.setItem('sp_command_center_data', JSON.stringify({
+    localStorage.setItem('sp_command_center_data_v2', JSON.stringify({
       clients, projects, tasks, knowledge, documents
     }));
   }, [clients, projects, tasks, knowledge, documents]);
@@ -51,7 +51,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const addTask = (task: Task) => setTasks(prev => [...prev, task]);
   const updateTask = (updatedTask: Task) => setTasks(prev => prev.map(t => t.id === updatedTask.id ? updatedTask : t));
   const updateProject = (updatedProject: Project) => setProjects(prev => prev.map(p => p.id === updatedProject.id ? updatedProject : p));
-  const addKnowledge = (entry: KnowledgeEntry) => setKnowledge(prev => [...prev, entry]);
+  const addKnowledge = (entry: KnowledgeArticle) => setKnowledge(prev => [entry, ...prev]);
   const addDocument = (doc: DocumentEntry) => setDocuments(prev => [doc, ...prev]);
   const deleteDocument = (id: string) => setDocuments(prev => prev.filter(d => d.id !== id));
 

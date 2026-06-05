@@ -44,13 +44,20 @@ export interface Task {
   createdAt: string;
 }
 
-export interface KnowledgeEntry {
+export type SAPModule = 'Finance' | 'Sales' | 'Purchasing' | 'Inventory' | 'Production' | 'Service' | 'Administration';
+
+export interface KnowledgeArticle {
   id: string;
-  module: string;
+  title: string;
+  module: SAPModule;
   problem: string;
+  rootCause: string;
   solution: string;
-  sqlQuery: string;
+  sqlQuery?: string;
+  screenshots: string[];
   tags: string[];
+  clientId?: string;
+  projectId?: string;
   createdAt: string;
 }
 
