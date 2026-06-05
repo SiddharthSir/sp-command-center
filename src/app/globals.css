@@ -6,32 +6,32 @@
   :root {
     --background: 220 15% 5%;
     --foreground: 210 20% 98%;
-    --card: 220 15% 8%;
+    --card: 220 15% 7%;
     --card-foreground: 210 20% 98%;
     --popover: 220 15% 5%;
     --popover-foreground: 210 20% 98%;
     --primary: 217 91% 60%;
     --primary-foreground: 210 20% 98%;
-    --secondary: 220 15% 12%;
+    --secondary: 220 15% 10%;
     --secondary-foreground: 210 20% 98%;
-    --muted: 220 15% 15%;
+    --muted: 220 15% 12%;
     --muted-foreground: 215 15% 65%;
     --accent: 270 91% 65%;
     --accent-foreground: 210 20% 98%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 20% 98%;
-    --border: 220 15% 14%;
-    --input: 220 15% 14%;
+    --border: 220 15% 12%;
+    --input: 220 15% 12%;
     --ring: 217 91% 60%;
     --radius: 1rem;
 
     --sidebar-background: 220 15% 3%;
-    --sidebar-foreground: 215 15% 65%;
+    --sidebar-foreground: 215 15% 55%;
     --sidebar-primary: 217 91% 60%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 220 15% 10%;
+    --sidebar-accent: 220 15% 8%;
     --sidebar-accent-foreground: 210 20% 98%;
-    --sidebar-border: 220 15% 10%;
+    --sidebar-border: 220 15% 8%;
     --sidebar-ring: 217 91% 60%;
   }
 }
@@ -41,24 +41,24 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground font-body;
+    @apply bg-background text-foreground font-body antialiased;
   }
   h1, h2, h3, h4, h5, h6 {
-    @apply font-headline;
+    @apply font-headline tracking-tight;
   }
 }
 
 .glass-card {
-  @apply bg-card/40 backdrop-blur-xl border border-white/5 shadow-[0_8px_32px_0_rgba(0,0,0,0.3)];
+  @apply bg-card/60 backdrop-blur-2xl border border-white/[0.04] shadow-[0_8px_32px_rgba(0,0,0,0.5)];
 }
 
 .sidebar-glass {
-  @apply bg-sidebar/95 backdrop-blur-2xl border-r border-white/5;
+  @apply bg-sidebar/95 backdrop-blur-3xl border-r border-white/5;
 }
 
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 4px;
+  height: 4px;
 }
 
 ::-webkit-scrollbar-track {
@@ -70,15 +70,29 @@
 }
 
 .animate-in-fade {
-  animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(12px); }
+  from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-.bg-gradient-mesh {
-  background: radial-gradient(at 0% 0%, hsla(217, 91%, 60%, 0.05) 0, transparent 50%),
-              radial-gradient(at 100% 100%, hsla(270, 91%, 65%, 0.05) 0, transparent 50%);
+.bg-mesh-gradient {
+  background: 
+    radial-gradient(at 0% 0%, hsla(217, 91%, 60%, 0.08) 0, transparent 50%),
+    radial-gradient(at 100% 100%, hsla(270, 91%, 65%, 0.08) 0, transparent 50%),
+    radial-gradient(at 100% 0%, hsla(217, 91%, 60%, 0.03) 0, transparent 40%);
+}
+
+.hover-glow {
+  @apply transition-all duration-300;
+}
+
+.hover-glow:hover {
+  @apply shadow-[0_0_20px_rgba(59,130,246,0.15)] border-primary/20;
+}
+
+.font-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
