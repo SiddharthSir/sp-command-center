@@ -1,195 +1,101 @@
+
 "use client";
 
-import React, { useState } from 'react';
+import React from 'react';
 import { AppLayout } from '@/components/layout/app-layout';
-import { useStore } from '@/lib/store-context';
 import { 
   Database, 
-  Search, 
-  Code, 
-  Tags, 
-  Calendar,
-  Layers,
-  Terminal,
   ChevronRight,
-  Filter,
   BookOpen,
-  Building2,
-  Briefcase
+  PieChart,
+  Wallet,
+  ShoppingCart,
+  Package,
+  Factory,
+  Wrench,
+  ShieldCheck
 } from 'lucide-react';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import Link from 'next/link';
 import { KnowledgeCreateDialog } from '@/components/knowledge/knowledge-create-dialog';
-import { cn } from '@/lib/utils';
+import { useStore } from '@/lib/store-context';
 
-const modules = ['Finance', 'Sales', 'Purchasing', 'Inventory', 'Production', 'Service', 'Administration'];
+const modules = [
+  { name: 'Finance', icon: Wallet, color: 'text-blue-400', bg: 'bg-blue-400/10', description: 'General Ledger, Banking, and Financial Reports.' },
+  { name: 'Sales', icon: PieChart, color: 'text-emerald-400', bg: 'bg-emerald-400/10', description: 'A/R Invoices, Orders, and CRM workflows.' },
+  { name: 'Purchasing', icon: ShoppingCart, color: 'text-amber-400', bg: 'bg-amber-400/10', description: 'A/P Invoices, Purchase Orders, and Landed Costs.' },
+  { name: 'Inventory', icon: Package, color: 'text-purple-400', bg: 'bg-purple-400/10', description: 'Item Master Data, Warehouse Management, and Price Lists.' },
+  { name: 'Production', icon: Factory, color: 'text-orange-400', bg: 'bg-orange-400/10', description: 'BOMs, Production Orders, and Resources.' },
+  { name: 'Service', icon: Wrench, color: 'text-pink-400', bg: 'bg-pink-400/10', description: 'Service Calls, Contracts, and Equipment Cards.' },
+  { name: 'Administration', icon: ShieldCheck, color: 'text-primary', bg: 'bg-primary/10', description: 'Setup, Authorization, and System Initialization.' },
+];
 
 export default function KnowledgePage() {
-  const { knowledge, clients, projects } = useStore();
-  const [activeModule, setActiveModule] = useState<string | null>(null);
-  const [searchTerm, setSearchTerm] = useState('');
-
-  const filteredKnowledge = knowledge.filter(entry => {
-    const matchesModule = !activeModule || entry.module === activeModule;
-    const matchesSearch = entry.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                         entry.problem.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         entry.tags.some(t => t.toLowerCase().includes(searchTerm.toLowerCase()));
-    return matchesModule && matchesSearch;
-  });
+  const { knowledge } = useStore();
 
   return (
     <AppLayout>
-      <div className="space-y-8 animate-in-fade">
+      <div className="space-y-10 animate-in-fade">
         <header className="flex items-center justify-between">
           <div className="space-y-1">
-            <h2 className="text-3xl font-headline font-bold tracking-tight text-white flex items-center gap-3">
-              <Database className="w-8 h-8 text-primary" />
+            <h2 className="text-4xl font-headline font-bold tracking-tight text-white flex items-center gap-4">
+              <div className="p-3 bg-primary/10 rounded-2xl">
+                 <Database className="w-8 h-8 text-primary" />
+              </div>
               Knowledge Vault
             </h2>
-            <p className="text-muted-foreground">Strategic SAP Business One architecture and solution repository.</p>
+            <p className="text-muted-foreground font-medium">Strategic SAP Business One architecture and solution repository.</p>
           </div>
           <KnowledgeCreateDialog />
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          {/* Filters Sidebar */}
-          <div className="lg:col-span-1 space-y-6">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-              <Input 
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="bg-white/5 border-white/10 pl-10 h-12 rounded-xl focus-visible:ring-primary" 
-                placeholder="Search repository..." 
-              />
-            </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {modules.map((mod) => {
+            const count = knowledge.filter(k => k.module === mod.name).length;
+            return (
+              <Link key={mod.name} href={`/knowledge/${mod.name}`}>
+                <div className="glass-card p-8 rounded-[2.5rem] border-none hover:bg-white/10 transition-all group flex flex-col h-full cursor-pointer relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 blur-3xl rounded-full -translate-y-1/2 translate-x-1/2 group-hover:bg-primary/10 transition-colors" />
+                  
+                  <div className="flex items-start justify-between mb-8">
+                    <div className={cn("p-4 rounded-2xl shadow-lg transition-transform group-hover:scale-110", mod.bg, mod.color)}>
+                      <mod.icon className="w-8 h-8" />
+                    </div>
+                    <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest bg-white/5 px-4 py-1.5 rounded-full">
+                      {count} {count === 1 ? 'Entry' : 'Entries'}
+                    </span>
+                  </div>
 
-            <div className="space-y-2">
-              <h3 className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-3 flex items-center gap-2 px-2">
-                <Layers className="w-3 h-3" /> SAP Modules
-              </h3>
-              <div className="flex flex-col gap-1">
-                <button 
-                  onClick={() => setActiveModule(null)}
-                  className={cn(
-                    "flex items-center justify-between px-4 py-3 rounded-xl text-xs transition-all",
-                    activeModule === null ? "bg-primary/20 text-primary font-bold border border-primary/20" : "text-muted-foreground hover:bg-white/5"
-                  )}
-                >
-                  All Ecosystem <ChevronRight className="w-3 h-3" />
-                </button>
-                {modules.map(mod => (
-                  <button 
-                    key={mod}
-                    onClick={() => setActiveModule(mod)}
-                    className={cn(
-                      "flex items-center justify-between px-4 py-3 rounded-xl text-xs transition-all",
-                      activeModule === mod ? "bg-primary/20 text-primary font-bold border border-primary/20" : "text-muted-foreground hover:bg-white/5"
-                    )}
-                  >
-                    {mod} <ChevronRight className="w-3 h-3" />
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Articles Grid */}
-          <div className="lg:col-span-3 space-y-6">
-            {filteredKnowledge.length === 0 ? (
-              <div className="flex flex-col items-center justify-center p-20 glass-card rounded-2xl text-center space-y-6 border-dashed border-white/10">
-                <div className="w-20 h-20 rounded-full bg-white/5 flex items-center justify-center text-primary/40 border border-white/5">
-                  <BookOpen className="w-10 h-10" />
-                </div>
-                <div className="max-w-xs space-y-2">
-                  <h3 className="text-xl font-headline font-bold text-white">Knowledge Base Empty</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    Begin committing technical solutions and SAP findings to your consultant knowledge base.
+                  <h3 className="text-2xl font-headline font-bold text-white mb-2 group-hover:text-primary transition-colors tracking-tight">{mod.name}</h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed mb-8 flex-1">
+                    {mod.description}
                   </p>
-                </div>
-              </div>
-            ) : (
-              filteredKnowledge.map(entry => (
-                <Card key={entry.id} className="glass-card border-none hover:bg-card/80 transition-all duration-300 overflow-hidden group">
-                   <div className="h-1 w-full bg-primary/20 group-hover:bg-primary transition-colors" />
-                  <CardHeader className="flex flex-row items-start justify-between p-6 pb-4">
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2">
-                        <Badge className="bg-primary/10 text-primary border-none text-[9px] uppercase font-bold tracking-widest px-3 h-5">{entry.module}</Badge>
-                        <span className="text-[10px] text-muted-foreground font-bold uppercase tracking-tighter flex items-center gap-1">
-                          <Calendar className="w-3 h-3" /> {entry.createdAt.split('T')[0]}
-                        </span>
-                      </div>
-                      <CardTitle className="text-xl font-headline font-bold text-white group-hover:text-primary transition-colors">{entry.title}</CardTitle>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="p-6 pt-0 space-y-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div className="space-y-2">
-                        <h4 className="text-[10px] font-bold uppercase text-primary tracking-widest flex items-center gap-2">
-                          <BookOpen className="w-3 h-3" /> The Problem
-                        </h4>
-                        <p className="text-sm text-white/70 leading-relaxed italic">{entry.problem}</p>
-                      </div>
-                      <div className="space-y-2">
-                        <h4 className="text-[10px] font-bold uppercase text-accent tracking-widest flex items-center gap-2">
-                          <Terminal className="w-3 h-3" /> The Solution
-                        </h4>
-                        <p className="text-sm text-white/90 leading-relaxed">{entry.solution}</p>
-                      </div>
-                    </div>
-                    
-                    {entry.sqlQuery && (
-                      <div className="rounded-xl bg-black/40 border border-white/5 overflow-hidden">
-                        <div className="bg-white/5 px-4 py-2 flex items-center justify-between">
-                          <span className="text-[9px] font-bold text-muted-foreground uppercase flex items-center gap-2 tracking-widest">
-                            <Code className="w-3 h-3" /> SQL Snippet
-                          </span>
-                          <Button variant="ghost" size="sm" className="h-6 text-[9px] font-bold uppercase tracking-widest hover:text-primary">COPY</Button>
-                        </div>
-                        <pre className="p-4 overflow-x-auto">
-                          <code className="text-xs text-emerald-400 font-code">{entry.sqlQuery}</code>
-                        </pre>
-                      </div>
-                    )}
 
-                    <div className="flex items-center justify-between pt-4 border-t border-white/5">
-                      <div className="flex items-center gap-2">
-                        <Tags className="w-3 h-3 text-muted-foreground" />
-                        {entry.tags.map(tag => (
-                          <Badge key={tag} variant="secondary" className="bg-white/5 text-muted-foreground text-[9px] font-bold uppercase border-none px-2 h-5">#{tag}</Badge>
-                        ))}
-                      </div>
-                      
-                      <div className="flex items-center gap-3">
-                        {entry.clientId && (
-                          <div className="flex items-center gap-1.5 text-[9px] font-bold text-muted-foreground uppercase tracking-tighter">
-                            <Building2 className="w-3 h-3 text-primary/60" /> 
-                            {clients.find(c => c.id === entry.clientId)?.name}
-                          </div>
-                        )}
-                        {entry.projectId && (
-                          <div className="flex items-center gap-1.5 text-[9px] font-bold text-muted-foreground uppercase tracking-tighter">
-                            <Briefcase className="w-3 h-3 text-accent/60" /> 
-                            {projects.find(p => p.id === entry.projectId)?.name}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))
-            )}
-          </div>
+                  <div className="pt-6 border-t border-white/5 flex items-center justify-between">
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-primary">Explore Directory</span>
+                    <ChevronRight className="w-4 h-4 text-primary group-hover:translate-x-1 transition-transform" />
+                  </div>
+                </div>
+              </Link>
+            );
+          })}
         </div>
+
+        {knowledge.length === 0 && (
+          <div className="flex flex-col items-center justify-center p-20 glass-card rounded-[3rem] text-center space-y-6 border-dashed border-white/10">
+            <div className="w-20 h-20 rounded-full bg-white/5 flex items-center justify-center text-primary/40 border border-white/5">
+              <BookOpen className="w-10 h-10" />
+            </div>
+            <div className="max-w-md space-y-2">
+              <h3 className="text-2xl font-headline font-bold text-white">Neural Repository Empty</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Initialize your consultant capital by committing technical solutions, SQL snippets, and architecture findings to the modules above.
+              </p>
+            </div>
+          </div>
+        )}
       </div>
     </AppLayout>
   );
 }
+
+import { cn } from '@/lib/utils';
